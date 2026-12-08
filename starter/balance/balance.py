@@ -81,7 +81,11 @@ class Balance:
         self._net_balance += amount
 
     def add_expense(self, amount):
-        """Subtract expense from the balance. May drive the balance negative."""
+        """
+        Subtract expense from the balance.
+
+        May drive the balance negative, which is permitted.
+        """
         self._net_balance -= amount
 
     def apply_transaction(self, transaction):
@@ -95,7 +99,8 @@ class Balance:
             transaction (Transaction): The transaction to apply.
 
         Raises:
-            ValueError: If the transaction category is not a TransactionCategory.
+            ValueError: If the transaction category is not a member of
+                TransactionCategory.
         """
         category = transaction.category
         if not isinstance(category, TransactionCategory):

@@ -9,26 +9,42 @@ from transaction.transaction_category import TransactionCategory
 class TestTransactionAdapter(unittest.TestCase):
 
     def test_adapter_converts_freelance_income(self):
-        ext_txn = ExternalFreelanceIncome(500, "INV-12345", "Website development")
+        ext_txn = ExternalFreelanceIncome(
+            500,
+            "INV-12345",
+            "Website development",
+        )
         adapter = TransactionAdapter(ext_txn)
         txn = adapter.to_transaction()
         self.assertEqual(txn, Transaction(500, TransactionCategory.INCOME))
 
     def test_adapter_returns_internal_transaction_type(self):
-        ext_txn = ExternalFreelanceIncome(500, "INV-12345", "Website development")
+        ext_txn = ExternalFreelanceIncome(
+            500,
+            "INV-12345",
+            "Website development",
+        )
         txn = TransactionAdapter(ext_txn).to_transaction()
         self.assertIsInstance(txn, Transaction)
         self.assertNotIsInstance(txn, ExternalFreelanceIncome)
 
     def test_adapter_keeps_external_record_reference(self):
-        ext_txn = ExternalFreelanceIncome(500, "INV-12345", "Website development")
+        ext_txn = ExternalFreelanceIncome(
+            500,
+            "INV-12345",
+            "Website development",
+        )
         adapter = TransactionAdapter(ext_txn)
         self.assertIs(adapter.external_transaction, ext_txn)
 
     def test_adapted_transaction_applies_to_balance(self):
         balance = Balance.get_instance()
         balance.reset()
-        ext_txn = ExternalFreelanceIncome(1200, "INV-98765", "Mobile App Project")
+        ext_txn = ExternalFreelanceIncome(
+            1200,
+            "INV-98765",
+            "Mobile App Project",
+        )
         balance.apply_transaction(TransactionAdapter(ext_txn).to_transaction())
         self.assertEqual(balance.get_balance(), 1200)
 

@@ -21,7 +21,10 @@ class TestTransactionInvoker(unittest.TestCase):
         self.balance.reset()
 
     def _command(self, amount, category):
-        return ApplyTransactionCommand(self.balance, Transaction(amount, category))
+        return ApplyTransactionCommand(
+            self.balance,
+            Transaction(amount, category),
+        )
 
     def test_execute_runs_command_and_records_it(self):
         command = self._command(100, TransactionCategory.INCOME)

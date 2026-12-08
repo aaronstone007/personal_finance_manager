@@ -88,7 +88,8 @@ class TestApplyTransactionCommand(unittest.TestCase):
 
     def test_command_exposes_its_transaction(self):
         txn = Transaction(10, TransactionCategory.INCOME)
-        self.assertIs(ApplyTransactionCommand(self.balance, txn).transaction, txn)
+        command = ApplyTransactionCommand(self.balance, txn)
+        self.assertIs(command.transaction, txn)
 
     def test_execute_propagates_invalid_category(self):
         class FakeCategory:

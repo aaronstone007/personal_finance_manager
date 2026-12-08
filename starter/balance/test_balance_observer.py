@@ -36,19 +36,29 @@ class TestLowBalanceAlertObserver(unittest.TestCase):
         observer = LowBalanceAlertObserver(threshold=50)
         self.balance.register_observer(observer)
 
-        self.balance.apply_transaction(Transaction(100, TransactionCategory.INCOME))
+        self.balance.apply_transaction(
+            Transaction(100, TransactionCategory.INCOME)
+        )
         self.assertFalse(observer.alert_triggered)
 
-        self.balance.apply_transaction(Transaction(60, TransactionCategory.EXPENSE))
+        self.balance.apply_transaction(
+            Transaction(60, TransactionCategory.EXPENSE)
+        )
         self.assertTrue(observer.alert_triggered)
 
-        self.balance.apply_transaction(Transaction(100, TransactionCategory.INCOME))
+        self.balance.apply_transaction(
+            Transaction(100, TransactionCategory.INCOME)
+        )
         self.assertFalse(observer.alert_triggered)
 
-        self.balance.apply_transaction(Transaction(60, TransactionCategory.EXPENSE))
+        self.balance.apply_transaction(
+            Transaction(60, TransactionCategory.EXPENSE)
+        )
         self.assertFalse(observer.alert_triggered)
 
-        self.balance.apply_transaction(Transaction(60, TransactionCategory.EXPENSE))
+        self.balance.apply_transaction(
+            Transaction(60, TransactionCategory.EXPENSE)
+        )
         self.assertTrue(observer.alert_triggered)
 
     def test_alert_starts_untriggered(self):
@@ -114,7 +124,9 @@ class TestBalanceObserverRegistration(unittest.TestCase):
         self.balance.register_observer(first)
         self.balance.register_observer(second)
 
-        self.balance.apply_transaction(Transaction(10, TransactionCategory.INCOME))
+        self.balance.apply_transaction(
+            Transaction(10, TransactionCategory.INCOME)
+        )
 
         self.assertEqual(len(first.calls), 1)
         self.assertEqual(len(second.calls), 1)
@@ -124,16 +136,22 @@ class TestBalanceObserverRegistration(unittest.TestCase):
         self.balance.register_observer(observer)
         self.balance.register_observer(observer)
 
-        self.balance.apply_transaction(Transaction(10, TransactionCategory.INCOME))
+        self.balance.apply_transaction(
+            Transaction(10, TransactionCategory.INCOME)
+        )
 
         self.assertEqual(len(observer.calls), 1)
 
     def test_remove_observer_stops_notification(self):
         observer = RecordingObserver()
         self.balance.register_observer(observer)
-        self.balance.apply_transaction(Transaction(10, TransactionCategory.INCOME))
+        self.balance.apply_transaction(
+            Transaction(10, TransactionCategory.INCOME)
+        )
         self.balance.remove_observer(observer)
-        self.balance.apply_transaction(Transaction(10, TransactionCategory.INCOME))
+        self.balance.apply_transaction(
+            Transaction(10, TransactionCategory.INCOME)
+        )
 
         self.assertEqual(len(observer.calls), 1)
 
@@ -162,8 +180,10 @@ class TestBalanceObserverRegistration(unittest.TestCase):
             )
 
         output = buffer.getvalue()
-        self.assertIn("Transaction($50, category='TransactionCategory.EXPENSE')",
-                      output)
+        self.assertIn(
+            "Transaction($50, category='TransactionCategory.EXPENSE')",
+            output,
+        )
         self.assertIn("$-50.00", output)
 
 
