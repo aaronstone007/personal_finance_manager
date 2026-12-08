@@ -3,6 +3,7 @@ from balance.balance import Balance
 from transaction.transaction import Transaction
 from transaction.transaction_category import TransactionCategory
 
+
 class TestBalance(unittest.TestCase):
 
     def setUp(self):
@@ -47,6 +48,52 @@ class TestBalance(unittest.TestCase):
         self.balance.add_expense(50)
         self.balance.reset()
         self.assertEqual(self.balance.get_balance(), 0.0)
+
+    def test_direct_construction_returns_singleton(self):
+        self.assertIs(Balance(), Balance.get_instance())
+
+    def test_direct_construction_does_not_discard_balance(self):
+        self.balance.add_income(250)
+        Balance()
+        self.assertEqual(self.balance.get_balance(), 250)
+
+    def test_reset_preserves_singleton_identity(self):
+        before = Balance.get_instance()
+        before.reset()
+        self.assertIs(before, Balance.get_instance())
+
+    def test_expense_may_drive_balance_negative(self):
+        self.balance.add_income(30)
+        self.balance.add_expense(100)
+        self.assertEqual(self.balance.get_balance(), -70)
+
+    def test_cumulative_transactions(self):
+        for txn in [
+            Transaction(100, TransactionCategory.INCOME),
+            Transaction(50, TransactionCategory.EXPENSE),
+            Transaction(200, TransactionCategory.INCOME),
+            Transaction(75, TransactionCategory.EXPENSE),
+        ]:
+            self.balance.apply_transaction(txn)
+        self.assertEqual(self.balance.get_balance(), 175)
+
+    def test_apply_transaction_invalid_category_leaves_balance_unchanged(self):
+        class FakeCategory:
+            pass
+
+        self.balance.add_income(100)
+        with self.assertRaises(ValueError):
+            self.balance.apply_transaction(Transaction(40, FakeCategory()))
+        self.assertEqual(self.balance.get_balance(), 100)
+
+    def test_summary_reports_current_balance(self):
+        self.balance.add_income(1325)
+        self.assertEqual(self.balance.summary(), "Net balance: $1325.00")
+
+    def test_summary_reports_negative_balance(self):
+        self.balance.add_expense(40.5)
+        self.assertEqual(self.balance.summary(), "Net balance: $-40.50")
+
 
 if __name__ == "__main__":
     unittest.main()
